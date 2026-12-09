@@ -17,15 +17,17 @@ public:
         int sum = 0,
         inc = 0, // # (p[i] >= t[i])
         dec = 0; // # (p[i] < t[i])
-        vector<int> id_shifts(N+1), di_shifts(N+1), jumps(N+1);
+        vector<int> id_shifts(N), di_shifts(N), jumps(N);
         for (int i = 0; i < N; i++) {
             sum += abs(p[i] - t[i]);
             inc += p[i] >= t[i];
             dec += p[i] < t[i];
 
-            id_shifts[N - p[i] - 1]++; 
-            di_shifts[(t[i] - p[i] + N+1) % N]++; 
-            jumps[N - p[i] - 1] += abs(0 - i) - abs(N - i);
+            id_shifts[N - p[i] - 1]++;
+
+            if ((t[i] - p[i] + N) % N - 1 >= 0)
+                di_shifts[(t[i] - p[i] + N) % N - 1]++;
+            jumps[N - p[i] - 1] += i - (N - i);
         }
 
         ans[0] = sum; 
@@ -33,8 +35,8 @@ public:
             sum += inc - dec + jumps[i];
             ans[i+1] = sum;
 
-            inc += di_shifts[i+1] - id_shifts[i+1]; 
-            dec += id_shifts[i+1] - di_shifts[i+1]; 
+            inc += di_shifts[i] - id_shifts[i]; 
+            dec += id_shifts[i] - di_shifts[i]; 
         }
 
         return ans; 
